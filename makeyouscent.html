@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Native · Curved Glow Scent Studio</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --navy: #1c2430;
+      --navy-soft: #7a746a;
+      --border: #e8e3da;
+      --panel-bg: #fdf9f3;
+      --page-bg: #f6f1e8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      background: var(--page-bg);
+      color: var(--navy);
+      min-height: 100vh;
+    }
+
+    .page {
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 24px 32px 40px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+      gap: 16px;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .brand-lockup .wordmark {
+      letter-spacing: 0.22em;
+      font-weight: 700;
+      font-size: 18px;
+    }
+
+    .brand-lockup .sub {
+      font-size: 13px;
+      color: var(--navy-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+    }
+
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--navy-soft);
+      background: rgba(255,255,255,0.7);
+      white-space: nowrap;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s ease, transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .pill:hover {
+      background: #ffffff;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.06);
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.1fr);
+      gap: 24px;
+    }
+
+    @media (max-width: 900px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    .panel {
+      background: var(--panel-bg);
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      padding: 18px 20px 22px;
+    }
+
+    .panel-title {
+      font-size: 14px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--navy-soft);
+      margin-bottom: 14px;
+    }
+
+    .panel.preview-panel {
+      background: transparent;
+      border: none;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .field {
+      margin-bottom: 18px;
+    }
+
+    .field:last-child {
+      margin-bottom: 4px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      margin-bottom: 8px;
+      color: var(--navy-soft);
+    }
+
+    .option-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .chip {
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      font-size: 13px;
+      background: #ffffff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: border-color 0.15s ease,
+                  background-color 0.15s ease,
+                  transform 0.12s ease;
+      color: var(--navy);
+    }
+
+    .chip.active {
+      transform: translateY(-1px);
+      border-width: 2px;
+    }
+
+    .chip[data-type="app"] {
+      padding: 6px 10px;
+    }
+
+    /* Blend name input */
+    .blend-input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--navy);
+      background: #ffffff;
+      outline: none;
+    }
+
+    .blend-input::placeholder {
+      text-transform: none;
+      letter-spacing: normal;
+      color: rgba(0,0,0,0.35);
+    }
+
+    /* Save button */
+    .save-btn {
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      font-size: 11px;
+      padding: 9px 20px;
+      border-radius: 999px;
+      border: none;
+      background: #111111;
+      color: #ffffff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .save-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+
+    /* Application icons */
+    .app-icon {
+      width: 22px;
+      height: 36px;
+      border-radius: 9px;
+      border: 1px solid #dcdfe6;
+      background: linear-gradient(180deg, #fdfdfd, #f4f4f6);
+      position: relative;
+      flex-shrink: 0;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .app-icon.roll-on .cap {
+      position: absolute;
+      top: -7px;
+      width: 80%;
+      height: 9px;
+      border-radius: 7px 7px 4px 4px;
+      background: #f0f1f5;
+      border: 1px solid #d9dde6;
+    }
+
+    .app-icon.spray {
+      height: 46px;
+      border-radius: 11px;
+    }
+
+    .app-icon.spray .nozzle {
+      position: absolute;
+      top: 4px;
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid #d2d8e4;
+    }
+
+    /* strength slider */
+    .strength-wrap {
+      width: 100%;
+      margin-top: 12px;
+      position: relative;
+      height: 24px;
+    }
+
+    .strength-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 8px;
+      height: 14px;
+      background: linear-gradient(
+        to right,
+        rgba(176, 170, 156, 0.12) 0%,
+        rgba(176, 170, 156, 0.18) 25%,
+        rgba(176, 170, 156, 0.32) 55%,
+        rgba(176, 170, 156, 0.6) 100%
+      );
+      clip-path: polygon(
+        0% 60%,
+        8% 52%,
+        18% 48%,
+        28% 46%,
+        45% 46%,
+        65% 50%,
+        85% 58%,
+        100% 70%,
+        100% 100%,
+        0% 100%
+      );
+      border-radius: 999px;
+    }
+
+    .strength-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      background: transparent;
+      position: absolute;
+      top: 0;
+      left: 0;
+      margin: 0;
+      height: 24px;
+    }
+
+    .strength-slider:focus { outline: none; }
+
+    .strength-slider::-webkit-slider-runnable-track {
+      height: 24px;
+      background: transparent;
+    }
+    .strength-slider::-moz-range-track {
+      height: 24px;
+      background: transparent;
+    }
+
+    .strength-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      background: #a09a90;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.25);
+      cursor: pointer;
+      margin-top: 1px;
+    }
+
+    .strength-slider::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      background: #a09a90;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.25);
+      cursor: pointer;
+    }
+
+    .strength-labels {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      color: #9a9286;
+      text-transform: uppercase;
+    }
+
+    /* bottle */
+    .bottle-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 0;
+      width: 100%;
+    }
+
+    .bottle {
+      position: relative;
+      border-radius: 26px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      background: #f8f5f0;
+      margin: 0 auto;
+    }
+
+    .bottle.roll-on {
+      width: min(420px, 100%);
+      aspect-ratio: 5 / 8;
+    }
+
+    .bottle.spray {
+      width: min(340px, 100%);
+      aspect-ratio: 13 / 31;
+    }
+
+    #gradientCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* labels */
+    .label {
+      position: absolute;
+      color: #ffffff;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      text-align: center;
+    }
+
+    .label-top {
+      top: 32px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      max-width: 90%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-shadow: 0 0 8px rgba(0,0,0,0.45);
+    }
+
+    .label-small {
+      top: 64px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 8px;
+      letter-spacing: 0.20em;
+      line-height: 1.4;
+      max-width: 80%;
+      font-weight: 600;
+      text-shadow: 0 0 4px rgba(0,0,0,0.35);
+    }
+
+    .label-vertical {
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-90deg);
+      font-size: 46px;
+      font-weight: 740;
+      letter-spacing: 0.30em;
+      color: #ffffff;
+      text-transform: uppercase;
+      pointer-events: none;
+      text-shadow:
+        0 3px 6px rgba(0,0,0,0.55),
+        0 -2px 2px rgba(255,255,255,0.55),
+        0 0 10px rgba(0,0,0,0.35);
+    }
+
+    .label-bottom {
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 10px;
+      letter-spacing: 0.20em;
+      font-weight: 650;
+      text-shadow: 0 0 4px rgba(0,0,0,0.35);
+    }
+
+    .label-weight {
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 9px;
+      letter-spacing: 0.16em;
+      font-weight: 600;
+      text-shadow: 0 0 4px rgba(0,0,0,0.35);
+    }
+
+    @media (max-width: 640px) {
+      .panel {
+        padding: 16px 16px 20px;
+      }
+      .bottle-stage {
+        padding: 20px 0;
+      }
+      .label-vertical {
+        font-size: 30px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div class="brand-lockup">
+        <div class="wordmark">NATIVE</div>
+        <div class="sub">Scent Studio</div>
+      </div>
+      <a class="pill" href="index.html">Back to scent collection →</a>
+    </header>
+
+    <main>
+      <!-- LEFT: Controls -->
+      <section class="panel">
+        <div class="panel-title">Customize your deodorant</div>
+
+        <!-- Blend Name -->
+        <div class="field">
+          <div class="field-label">Blend Name</div>
+          <input
+            type="text"
+            id="blendNameInput"
+            class="blend-input"
+            placeholder="Type your custom blend name"
+          />
+        </div>
+
+        <!-- Application Type -->
+        <div class="field">
+          <div class="field-label">Application Type</div>
+          <div class="option-row" id="applicationOptions">
+            <button class="chip active" data-type="app" data-value="roll-on">
+              <div class="app-icon roll-on">
+                <div class="cap"></div>
+              </div>
+              Roll-On
+            </button>
+            <button class="chip" data-type="app" data-value="spray">
+              <div class="app-icon spray">
+                <div class="nozzle"></div>
+              </div>
+              Spray
+            </button>
+          </div>
+        </div>
+
+        <!-- Scent Categories -->
+        <div class="field">
+          <div class="field-label">Scent Categories</div>
+          <div class="option-row" id="scentOptions"></div>
+        </div>
+
+        <!-- Scent Strength (3–10 sides) -->
+        <div class="field">
+          <div class="field-label">Scent Strength</div>
+          <div class="strength-wrap">
+            <div class="strength-track"></div>
+            <input
+              type="range"
+              id="strengthSlider"
+              min="3"
+              max="10"
+              step="1"
+              value="3"
+              class="strength-slider"
+            />
+          </div>
+          <div class="strength-labels">
+            <span>Light</span>
+            <span>Medium</span>
+            <span>Long-Lasting</span>
+          </div>
+        </div>
+
+        <!-- Save -->
+        <div class="field">
+          <button id="saveBlendBtn" class="save-btn">
+            Save Blend &amp; Download
+          </button>
+        </div>
+      </section>
+
+      <!-- RIGHT: preview -->
+      <section class="panel preview-panel">
+        <div class="bottle-stage">
+          <div class="bottle roll-on" id="bottle">
+            <canvas id="gradientCanvas"></canvas>
+
+            <div class="label label-top" id="labelScent">CUSTOM BLEND</div>
+            <div class="label label-small" id="labelSmall">
+              PARABEN FREE · ALUMINUM FREE
+            </div>
+            <div class="label label-vertical" id="labelVertical">NATIVE</div>
+            <div class="label label-bottom" id="labelBottom">DEODORANT</div>
+            <div class="label label-weight" id="labelWeight">2.65 oz (75 g)</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // ----- CONFIG -----
+    const SHEET_ID = "1RxGobBe9MOmR1dIrLHrX4hzkHsd6MorHRlGVTV3Y8Y4";
+    // Replace this with your deployed Google Apps Script URL
+    const WRITE_ENDPOINT = "https://script.google.com/macros/s/YOUR_APPS_SCRIPT_URL_HERE/exec";
+
+    // ----- "CMS" ARRAY FOR CUSTOM BLENDS (local only) -----
+    const customBlends = [];
+
+    // ----- DATA -----
+    const scentFamilies = [
+      { name: "Fresh",    color: "#6ACBFF" },
+      { name: "Floral",   color: "#FF7AB2" },
+      { name: "Citrus",   color: "#FFC857" },
+      { name: "Warm",     color: "#FF8A5B" },
+      { name: "Herbal",   color: "#6ED6A0" },
+      { name: "Gourmand", color: "#C59FFF" }
+    ];
+
+    // ----- DOM -----
+    const scentContainer    = document.getElementById("scentOptions");
+    const strengthSlider    = document.getElementById("strengthSlider");
+    const canvas            = document.getElementById("gradientCanvas");
+    const ctx               = canvas.getContext("2d");
+    const bottle            = document.getElementById("bottle");
+    const blendNameInput    = document.getElementById("blendNameInput");
+    const saveBlendBtn      = document.getElementById("saveBlendBtn");
+
+    const labelScent  = document.getElementById("labelScent");
+    const labelSmall  = document.getElementById("labelSmall");
+    const labelBottom = document.getElementById("labelBottom");
+    const labelWeight = document.getElementById("labelWeight");
+
+    // ----- STATE -----
+    let state = {
+      application: "roll-on",
+      sides: parseInt(strengthSlider.value, 10),
+      scentSelection: [],
+      blendName: ""
+    };
+
+    // ----- HELPERS -----
+    function hexToRgb(hex) {
+      hex = hex.replace("#", "");
+      if (hex.length === 3) hex = hex.split("").map(c => c + c).join("");
+      const num = parseInt(hex, 16);
+      return [(num>>16)&255, (num>>8)&255, num&255];
+    }
+
+    function lerp(a, b, t) { return a + (b - a) * t; }
+
+    function getColorByName(name) {
+      const f = scentFamilies.find(s => s.name === name);
+      return f ? f.color : "#cccccc";
+    }
+
+    function hexToRgba(hex, alpha) {
+      const [r,g,b] = hexToRgb(hex);
+      return `rgba(${r},${g},${b},${alpha})`;
+    }
+
+    // Shared pattern renderer so we can use it for preview AND download
+    // Strength slider (3–10) controls both geometry *and* saturation,
+    // matching the visual language of the index grid.
+    function renderPattern(context, w, h) {
+      if (state.scentSelection.length === 0) {
+        context.fillStyle = "#f8f5f0";
+        context.fillRect(0, 0, w, h);
+        return;
+      }
+
+      const img = context.createImageData(w, h);
+      const data = img.data;
+
+      const colorsHex = state.scentSelection.map(getColorByName);
+      const paletteHex = colorsHex.slice(0, 3);
+      const palette = paletteHex.map(hexToRgb);
+
+      const sides = state.sides; // 3–10 from slider
+      const norm  = (sides - 3) / 7;         // 0 → min strength, 1 → max strength
+
+      // Same language as index: more sides = more “complex” star & frequency
+      const starAmp = 0.08 + 0.42 * norm;
+      const freq    = 6 * Math.PI + 10 * Math.PI * norm;
+
+      // Strength → saturation (pastel at low, vivid at high)
+      const minSat = 0.2;
+      const maxSat = 1.0;
+      const saturation = minSat + (maxSat - minSat) * norm;
+      const neutral = 235; // soft off-white anchor
+
+      let idx = 0;
+      for (let y = 0; y < h; y++) {
+        const ny = (y / h - 0.5) * 2 * 1.2;
+        for (let x = 0; x < w; x++) {
+          const nx = (x / w - 0.5) * 2;
+
+          const r = Math.sqrt(nx * nx + ny * ny);
+          const theta = Math.atan2(ny, nx);
+
+          const mod = 1 + starAmp * Math.cos(sides * theta);
+          const rMod = r * mod;
+
+          const wave = Math.cos(freq * rMod);
+          let t = (wave + 1) / 2;
+          t = Math.pow(t, 1.4);
+
+          let baseR, baseG, baseB;
+          if (palette.length === 1) {
+            [baseR, baseG, baseB] = palette[0];
+          } else {
+            const scaled = t * (palette.length - 1);
+            const pi = Math.floor(scaled);
+            const frac = scaled - pi;
+            const cA = palette[pi];
+            const cB = palette[Math.min(pi + 1, palette.length - 1)];
+            baseR = lerp(cA[0], cB[0], frac);
+            baseG = lerp(cA[1], cB[1], frac);
+            baseB = lerp(cA[2], cB[2], frac);
+          }
+
+          // Apply saturation scaling toward neutral
+          baseR = lerp(neutral, baseR, saturation);
+          baseG = lerp(neutral, baseG, saturation);
+          baseB = lerp(neutral, baseB, saturation);
+
+          const noise = (Math.random() - 0.5) * 6;
+          let rC = baseR + noise;
+          let gC = baseG + noise;
+          let bC = baseB + noise;
+
+          rC = Math.max(0, Math.min(255, rC));
+          gC = Math.max(0, Math.min(255, gC));
+          bC = Math.max(0, Math.min(255, bC));
+
+          data[idx++] = rC;
+          data[idx++] = gC;
+          data[idx++] = bC;
+          data[idx++] = 255;
+        }
+      }
+
+      context.putImageData(img, 0, 0);
+    }
+
+    // ----- PREVIEW DRAW -----
+    function drawGradient() {
+      const rect = bottle.getBoundingClientRect();
+      const w = canvas.width  = Math.max(1, Math.floor(rect.width));
+      const h = canvas.height = Math.max(1, Math.floor(rect.height));
+      renderPattern(ctx, w, h);
+    }
+
+    // ----- BOTTLE SHAPE -----
+    function updateBottleShape() {
+      bottle.classList.remove("roll-on", "spray");
+      bottle.classList.add(state.application === "roll-on" ? "roll-on" : "spray");
+    }
+
+    // ----- LABELS -----
+    function updateLabels() {
+      if (state.blendName.trim() !== "") {
+        labelScent.textContent = state.blendName.toUpperCase();
+      } else {
+        const names = state.scentSelection;
+        if (names.length === 0) {
+          labelScent.textContent = "CUSTOM BLEND";
+        } else if (names.length === 1) {
+          labelScent.textContent = names[0].toUpperCase();
+        } else {
+          labelScent.textContent = names.join(" · ").toUpperCase();
+        }
+      }
+
+      labelSmall.textContent = "PARABEN FREE · ALUMINUM FREE";
+      labelBottom.textContent = "DEODORANT";
+      labelWeight.textContent = "2.65 oz (75 g)";
+    }
+
+    function rerender() {
+      updateBottleShape();
+      updateLabels();
+      drawGradient();
+    }
+
+    // ----- UI SYNC -----
+    function syncScentChipActiveState() {
+      const chips = scentContainer.querySelectorAll(".chip");
+      chips.forEach(chip => {
+        const name = chip.dataset.value;
+        const color = chip.dataset.color;
+        const isActive = state.scentSelection.includes(name);
+        chip.classList.toggle("active", isActive);
+        if (isActive) {
+          chip.style.borderColor = hexToRgba(color, 1);
+          chip.style.backgroundColor = hexToRgba(color, 0.2);
+        } else {
+          chip.style.borderColor = "var(--border)";
+          chip.style.backgroundColor = "#ffffff";
+        }
+      });
+    }
+
+    // ----- BUILD UI -----
+    scentFamilies.forEach(f => {
+      const btn = document.createElement("button");
+      btn.className = "chip";
+      btn.dataset.type = "scent";
+      btn.dataset.value = f.name;
+      btn.dataset.color = f.color;
+      btn.textContent = f.name;
+      scentContainer.appendChild(btn);
+    });
+
+    // ----- EVENTS -----
+    document.addEventListener("click", e => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+
+      const type = chip.dataset.type;
+      const value = chip.dataset.value;
+
+      if (type === "app") {
+        const siblings = chip.parentElement.querySelectorAll(".chip");
+        siblings.forEach(btn => btn.classList.remove("active"));
+        chip.classList.add("active");
+        state.application = value;
+        rerender();
+      }
+
+      if (type === "scent") {
+        let selection = [...state.scentSelection];
+        const name = value;
+
+        if (selection.includes(name)) {
+          selection = selection.filter(n => n !== name);
+        } else {
+          selection.push(name);
+          if (selection.length > 3) selection.shift();
+        }
+
+        state.scentSelection = selection;
+        syncScentChipActiveState();
+        rerender();
+      }
+    });
+
+    strengthSlider.addEventListener("input", () => {
+      state.sides = parseInt(strengthSlider.value, 10);
+      rerender();
+    });
+
+    blendNameInput.addEventListener("input", () => {
+      state.blendName = blendNameInput.value;
+      updateLabels();
+    });
+
+    // SAVE: push into local CMS array + write to sheet + download PNG + redirect
+    saveBlendBtn.addEventListener("click", () => {
+      const blendName = state.blendName || "Custom Blend";
+      const [cat1 = "", cat2 = "", cat3 = ""] = [
+        ...state.scentSelection,
+        "",
+        "",
+        ""
+      ];
+
+      const blend = {
+        timestamp: new Date().toISOString(),
+        blendName,
+        application: state.application,
+        scentSelection: [...state.scentSelection],
+        strengthSides: state.sides
+      };
+
+      customBlends.push(blend);
+      console.log("New blend saved (local):", blend);
+      console.log("All saved blends:", customBlends);
+
+      // 1) Send to Google Sheet via Apps Script
+      const payload = {
+        sheetId: SHEET_ID,
+        product: blendName,
+        application: state.application,
+        scentCategory1: cat1,
+        scentCategory2: cat2,
+        scentCategory3: cat3,
+        strength: state.sides
+      };
+
+      if (WRITE_ENDPOINT && WRITE_ENDPOINT.includes("script.google.com")) {
+        fetch(WRITE_ENDPOINT, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        }).catch(err => {
+          console.log("Error sending to sheet:", err);
+        });
+      } else {
+        console.log("WRITE_ENDPOINT not set; skipping sheet write.", payload);
+      }
+
+      // 2) Offscreen canvas for rectangular download
+      const downloadCanvas = document.createElement("canvas");
+      const dctx = downloadCanvas.getContext("2d");
+      const dw = 1200;
+      const dh = 800;
+      downloadCanvas.width = dw;
+      downloadCanvas.height = dh;
+      renderPattern(dctx, dw, dh);
+
+      const safeName = blendName.trim().replace(/[^\w\-]+/g, "_") || "native-blend";
+
+      const link = document.createElement("a");
+      link.href = downloadCanvas.toDataURL("image/png");
+      link.download = safeName + ".png";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      // 3) Redirect back to collection after a short pause
+      setTimeout(() => {
+        window.location.href = "index28.html";
+      }, 600);
+    });
+
+    window.addEventListener("resize", rerender);
+
+    // ----- INIT -----
+    window.addEventListener("DOMContentLoaded", () => {
+      syncScentChipActiveState();
+      rerender();
+    });
+  </script>
+</body>
+</html>

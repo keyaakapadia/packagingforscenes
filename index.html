@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Native · Curved Glow Scent Studio</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --navy: #1c2430;
+      --navy-soft: #7a746a;
+      --border: #e8e3da;
+      --page-bg: #f6f1e8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      background: var(--page-bg);
+      color: var(--navy);
+      min-height: 100vh;
+    }
+
+    .page {
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 24px 32px 40px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+      gap: 16px;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .brand-lockup .wordmark {
+      letter-spacing: 0.22em;
+      font-weight: 700;
+      font-size: 18px;
+    }
+
+    .brand-lockup .sub {
+      font-size: 13px;
+      color: var(--navy-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+    }
+
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--navy-soft);
+      background: rgba(255,255,255,0.7);
+      white-space: nowrap;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s ease, transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .pill:hover {
+      background: #ffffff;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.06);
+    }
+
+    @media (max-width: 768px) {
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 1200px) {
+      .grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 768px) {
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .poster-card {
+      position: relative;
+    }
+
+    .poster-wrap {
+      width: 100%;
+      aspect-ratio: 688 / 1636;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      position: relative;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .label {
+      position: absolute;
+      color: #ffffff;
+      text-transform: uppercase;
+      text-align: center;
+      letter-spacing: 0.18em;
+      font-weight: 600;
+    }
+
+    .label-top {
+      top: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90%;
+      font-size: 11px;
+    }
+
+    .label-small-top {
+      top: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90%;
+      font-size: 9px;
+      letter-spacing: 0.20em;
+    }
+
+    .label-vertical {
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-90deg);
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.30em;
+    }
+
+    .label-bottom {
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90%;
+      font-size: 10px;
+      letter-spacing: 0.20em;
+    }
+
+    .label-bottom-small {
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90%;
+      font-size: 8px;
+      letter-spacing: 0.18em;
+    }
+
+    .empty {
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--navy-soft);
+      opacity: 0.7;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div class="brand-lockup">
+        <div class="wordmark">NATIVE</div>
+        <div class="sub">Scent Studio</div>
+      </div>
+      <a href="makeyouscent.html" class="pill">
+        Make your own scent →
+      </a>
+    </header>
+
+    <div id="grid" class="grid">
+      <div class="empty">Loading scents from Google Sheets…</div>
+    </div>
+  </div>
+
+  <script>
+    // --------------------------
+    // GOOGLE SHEETS CMS
+    // --------------------------
+    const sheetID = "1RxGobBe9MOmR1dIrLHrX4hzkHsd6MorHRlGVTV3Y8Y4";
+    const tabName = "Sheet1";
+    const opensheet_uri = `https://opensheet.elk.sh/${sheetID}/${tabName}`;
+
+    const scentFamilies = [
+      { name: "Fresh",    color: "#6ACBFF" },
+      { name: "Floral",   color: "#FF7AB2" },
+      { name: "Citrus",   color: "#FFC857" },
+      { name: "Warm",     color: "#FF8A5B" },
+      { name: "Herbal",   color: "#6ED6A0" },
+      { name: "Gourmand", color: "#C59FFF" }
+    ];
+
+    function hexToRgb(hex) {
+      hex = hex.replace("#", "");
+      const num = parseInt(hex, 16);
+      return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
+    }
+
+    function lerp(a, b, t) { 
+      return a + (b - a) * t; 
+    }
+
+    function familiesFromString(str) {
+      if (!str) return ["Fresh"];
+      const lower = String(str).toLowerCase();
+      const result = [];
+      scentFamilies.forEach(f => {
+        if (lower.includes(f.name.toLowerCase())) {
+          result.push(f.name);
+        }
+      });
+      if (result.length === 0) result.push("Fresh");
+      return result.slice(0, 3);
+    }
+
+    // -------------------------------------
+    // BUILD BLEND FROM CMS ROW
+    // -------------------------------------
+    function buildBlendFromRow(row, index) {
+      const productName = row["Product"] || `Product ${index + 1}`;
+
+      const cat1 = row["Scent Category 1"] || "";
+      const cat2 = row["Scent Category 2"] || "";
+      const cat3 = row["Scent Category 3"] || "";
+
+      const scentFamilyStr = `${cat1} ${cat2} ${cat3}`.trim();
+      const scentSelection = familiesFromString(scentFamilyStr);
+
+      const intensityRaw = Number(row["Strength (1–10)"]);
+      const safeIntensity = isNaN(intensityRaw)
+        ? 5
+        : Math.max(1, Math.min(10, intensityRaw));
+
+      // non-linear mapping: higher strength → way more sides
+      const minSides = 3;
+      const maxSides = 18;
+      const tLinear = (safeIntensity - 1) / 9;  // 0–1
+      const tExp = Math.pow(tLinear, 1.6);      // curve that explodes at the end
+      const sides = Math.round(minSides + (maxSides - minSides) * tExp);
+
+      return {
+        id: index,
+        name: productName,
+        scentSelection,
+        sides,
+        intensity: safeIntensity,
+        cat1,
+        cat2,
+        cat3,
+        row
+      };
+    }
+
+    // -------------------------------------
+    // EXPONENTIAL CHAOS RENDERING
+    // -------------------------------------
+    function renderPattern(ctx, w, h, blend) {
+      const img = ctx.createImageData(w, h);
+      const data = img.data;
+
+      const palette = blend.scentSelection.map(name => {
+        const f = scentFamilies.find(s => s.name === name);
+        return f ? hexToRgb(f.color) : [200, 200, 200];
+      });
+
+      const intensity = blend.intensity || 5;        // 1–10
+      const strengthNorm = (intensity - 1) / 9;      // 0–1
+
+      const sides = blend.sides;
+      const minSides = 3;
+      const maxSides = 18;
+      const sidesNorm = (sides - minSides) / (maxSides - minSides); // 0–1
+
+      // chaos grows roughly exponentially with sides
+      const chaos = Math.pow(sidesNorm, 2.2);
+
+      const starAmp = 0.05 + 0.55 * chaos;
+      const baseFreq = 5 * Math.PI;
+      const freq = baseFreq + (25 * Math.PI) * chaos;
+
+      const minSat = 0.2;
+      const maxSat = 1.0;
+      const saturation = minSat + (maxSat - minSat) * strengthNorm;
+
+      let idx = 0;
+      for (let y = 0; y < h; y++) {
+        const ny = (y / h - 0.5) * 2 * 1.2;
+        for (let x = 0; x < w; x++) {
+          const nx = (x / w - 0.5) * 2;
+
+          const r = Math.sqrt(nx * nx + ny * ny);
+          const theta = Math.atan2(ny, nx);
+
+          // swirl distortion also scales with chaos
+          const swirl = chaos * 0.6 * Math.sin(4 * theta + 6 * r);
+
+          const mod = 1 + starAmp * Math.cos(sides * theta) + swirl;
+          const rMod = r * mod;
+
+          let t = (Math.cos(freq * rMod) + 1) / 2;
+          t = Math.pow(t, 1.4);
+
+          let baseR, baseG, baseB;
+          if (palette.length === 1) {
+            [baseR, baseG, baseB] = palette[0];
+          } else {
+            const scaled = t * (palette.length - 1);
+            const pi = Math.floor(scaled);
+            const frac = scaled - pi;
+            const cA = palette[pi];
+            const cB = palette[Math.min(pi + 1, palette.length - 1)];
+            baseR = lerp(cA[0], cB[0], frac);
+            baseG = lerp(cA[1], cB[1], frac);
+            baseB = lerp(cA[2], cB[2], frac);
+          }
+
+          const neutral = 235;
+          baseR = lerp(neutral, baseR, saturation);
+          baseG = lerp(neutral, baseG, saturation);
+          baseB = lerp(neutral, baseB, saturation);
+
+          const noise = (Math.random() - 0.5) * 6;
+          let rC = baseR + noise;
+          let gC = baseG + noise;
+          let bC = baseB + noise;
+
+          rC = Math.max(0, Math.min(255, rC));
+          gC = Math.max(0, Math.min(255, gC));
+          bC = Math.max(0, Math.min(255, bC));
+
+          data[idx++] = rC;
+          data[idx++] = gC;
+          data[idx++] = bC;
+          data[idx++] = 255;
+        }
+      }
+
+      ctx.putImageData(img, 0, 0);
+    }
+
+    // -------------------------------------
+    // RENDER GRID
+    // -------------------------------------
+    const gridEl = document.getElementById("grid");
+
+    function renderGrid(blends) {
+      gridEl.innerHTML = "";
+
+      if (!blends.length) {
+        const div = document.createElement("div");
+        div.className = "empty";
+        div.textContent = "No scents found in sheet.";
+        gridEl.appendChild(div);
+        return;
+      }
+
+      blends.forEach(blend => {
+        const card = document.createElement("div");
+        card.className = "poster-card";
+
+        const poster = document.createElement("div");
+        poster.className = "poster-wrap";
+
+        const canvas = document.createElement("canvas");
+        const W = 688;
+        const H = 1636;
+        canvas.width = W;
+        canvas.height = H;
+        poster.appendChild(canvas);
+
+        const topLabel = document.createElement("div");
+        topLabel.className = "label label-top";
+        topLabel.textContent = blend.name.toUpperCase();
+
+        const smallTop = document.createElement("div");
+        smallTop.className = "label label-small-top";
+        const catsText = [blend.cat1, blend.cat2, blend.cat3]
+          .filter(Boolean)
+          .join(" · ")
+          .toUpperCase();
+        smallTop.textContent = catsText || "PARABEN FREE · ALUMINUM FREE";
+
+        const vertical = document.createElement("div");
+        vertical.className = "label label-vertical";
+        vertical.textContent = "NATIVE";
+
+        const bottom = document.createElement("div");
+        bottom.className = "label label-bottom";
+        bottom.textContent = "DEODORANT";
+
+        const bottomSmall = document.createElement("div");
+        bottomSmall.className = "label label-bottom-small";
+        bottomSmall.textContent = "2.65 OZ (75 G)";
+
+        poster.appendChild(topLabel);
+        poster.appendChild(smallTop);
+        poster.appendChild(vertical);
+        poster.appendChild(bottom);
+        poster.appendChild(bottomSmall);
+
+        card.appendChild(poster);
+        gridEl.appendChild(card);
+
+        const ctx = canvas.getContext("2d");
+        renderPattern(ctx, W, H, blend);
+      });
+    }
+
+    // -------------------------------------
+    // LOAD FROM CMS
+    // -------------------------------------
+    fetch(opensheet_uri)
+      .then(response => response.json())
+      .then(data => {
+        console.log("Sheet data:", data);
+        const blends = data.map((row, index) => buildBlendFromRow(row, index));
+        renderGrid(blends);
+      })
+      .catch(err => {
+        console.error("Something went wrong!", err);
+        gridEl.innerHTML = "";
+        const div = document.createElement("div");
+        div.className = "empty";
+        div.textContent = "Error loading Google Sheet. Check sheetID / tabName / sharing.";
+        gridEl.appendChild(div);
+      });
+  </script>
+</body>
+</html>
